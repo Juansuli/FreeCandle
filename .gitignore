@@ -1,0 +1,10 @@
+# Keys and personal data
+*.env*
+!alpaca.env.example
+telegram.json
+alerts.json
+*.tmp
+
+node_modules/
+__pycache__/
+.DS_Store
