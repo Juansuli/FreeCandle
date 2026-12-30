@@ -1,0 +1,16 @@
+{
+  "name": "freecandle",
+  "version": "0.1.0",
+  "private": true,
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "type": "module",
+  "scripts": {
+    "postinstall": "node patch-drawing.js",
+    "start": "python3 server.py",
+    "test": "node --test && python3 -B -m unittest discover -s test"
+  },
+  "dependencies": {
+    "lightweight-charts": "5.4.0",
+    "lightweight-charts-drawing": "0.12.2"
+  }
+}
