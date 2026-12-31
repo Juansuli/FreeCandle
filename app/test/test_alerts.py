@@ -286,6 +286,7 @@ class Files(WithFiles):
         alerts.create("KO", 90, "es")  # what the crash left does not get in the way
         self.assertEqual(len(alerts.read()), 2)
 
+    @unittest.skipIf(sys.platform == "win32", "Windows has no Unix file permissions")
     def test_only_the_user_can_read_them(self):
         self.addCleanup(os.umask, os.umask(0))
         self.connect()

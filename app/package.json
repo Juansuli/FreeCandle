@@ -6,8 +6,8 @@
   "type": "module",
   "scripts": {
     "postinstall": "node patch-drawing.js",
-    "start": "python3 server.py",
-    "test": "node --test && python3 -B -m unittest discover -s test"
+    "start": "node run-python.js server.py",
+    "test": "node --test && node run-python.js -B -m unittest discover -s test"
   },
   "dependencies": {
     "lightweight-charts": "5.4.0",

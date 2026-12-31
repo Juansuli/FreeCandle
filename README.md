@@ -39,10 +39,10 @@ You need [Python](https://www.python.org/downloads/) 3.9 or newer, [Node.js](htt
 3. Start it from the `app` folder and open <http://localhost:8765>:
 
    ```bash
-   python3 server.py
+   npm start
    ```
 
-**On Windows**, Python also needs the time zones: `pip install tzdata`. If `python3` is not found, use `python server.py`.
+**On Windows**, Python also needs the time zones: `pip install tzdata`.
 
 **On a Mac**, if you installed Python from python.org, open `Install Certificates.command` in its folder inside Applications once. Without it, no stock loads.
 
