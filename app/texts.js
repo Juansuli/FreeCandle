@@ -81,6 +81,11 @@ export const TEXTS = {
   ],
   // The names that server.py sends
   invalidRequest: ['Símbolo o intervalo inválido', 'Invalid symbol or interval'],
+  badDrawing: ['El servidor no entiende uno de los dibujos', 'The server does not understand one of the drawings'],
+  tooManyDrawings: [
+    (most) => `El servidor guarda hasta ${most} dibujos: borrá algunos para hacer lugar`,
+    (most) => `The server keeps up to ${most} drawings: delete some to make room`,
+  ],
   unknownSymbol: [
     (symbol) => `Alpaca no tiene datos de ${symbol}: revisá el símbolo`,
     (symbol) => `Alpaca has no data for ${symbol}: check the symbol`,
@@ -141,6 +146,14 @@ export const TEXTS = {
   unsaved: [
     'El navegador no tiene más lugar: lo último que dibujaste no se guardó y se va a perder. Borrá otros dibujos para hacer lugar',
     'The browser has run out of space: your last drawing was not saved and will be lost. Delete other drawings to make room',
+  ],
+  drawingsWaiting: [
+    (count, reason) => `${count === 1 ? '1 cambio en tus dibujos está' : `${count} cambios en tus dibujos están`} solo en este navegador y se va${count === 1 ? '' : 'n'} a enviar en cuanto se pueda. ${reason}`,
+    (count, reason) => `${count === 1 ? '1 change in your drawings is' : `${count} changes in your drawings are`} only in this browser and will be sent as soon as possible. ${reason}`,
+  ],
+  drawingsOld: [
+    (reason) => `Pueden faltar dibujos que hiciste en otro equipo. ${reason}`,
+    (reason) => `Drawings you made on another device may be missing. ${reason}`,
   ],
   recovered: [
     (loaded, saved, symbol) => `Se recuperaron ${loaded} de ${saved} dibujos de ${symbol}`,
@@ -203,8 +216,8 @@ export const TEXTS = {
   ],
   resetAll: ['Todo: dejar solo el gráfico', 'Everything: leave only the chart'],
   resetAbout: [
-    '“Todo” borra los dibujos de este símbolo y saca las medias, los indicadores y el volumen. Los podés volver a poner desde la barra. Los dibujos de otros símbolos, la lista de seguimiento y las alertas no se tocan. Los dibujos borrados no se recuperan.',
-    '“Everything” deletes the drawings on this symbol and takes off the averages, the indicators and the volume. You can add those again from the bar. Drawings on other symbols, the watchlist and the alerts are not touched. Deleted drawings cannot be recovered.',
+    '“Todo” borra los dibujos de este símbolo y saca las medias, los indicadores y el volumen. Los podés volver a poner desde la barra. Los dibujos de otros símbolos, la lista de seguimiento y las alertas no se tocan. Los dibujos se borran en todos tus equipos y no se recuperan.',
+    '“Everything” deletes the drawings on this symbol and takes off the averages, the indicators and the volume. You can add those again from the bar. Drawings on other symbols, the watchlist and the alerts are not touched. The drawings are deleted on all your devices and cannot be recovered.',
   ],
 
   // Watchlist

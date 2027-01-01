@@ -3,6 +3,7 @@
 !alpaca.env.example
 telegram.json
 alerts.json
+drawings.json
 *.tmp
 
 node_modules/

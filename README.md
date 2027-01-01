@@ -10,7 +10,7 @@ I wanted the charts I look at every day without paying for a subscription, so I 
 
 - **Charts** in candles of 15 minutes, 1 hour, 4 hours, a day, a week or a month, with extended hours if you want them.
 - **Indicators:** EMA and SMA of any length, RSI, MACD, Koncorde, Bollinger bands, Stochastic, ADX, ATR, OBV, volume and doji candles.
-- **Drawings:** lines, rays, horizontal lines, rulers and Fibonacci. They are saved for each symbol.
+- **Drawings:** lines, rays, horizontal lines, rulers and Fibonacci. They are saved for each symbol, and every device that opens the same FreeCandle shows the same ones.
 - **Company data:** revenue, profit, margins, debt, earnings dates and dividends.
 - **Alerts** when a price is reached, or when a daily candle closes across a moving average. They can also reach you on Telegram.
 - Spanish and English, four themes, and a layout for phones.
@@ -50,11 +50,11 @@ To get alerts on Telegram, open the settings wheel and follow the steps there. I
 
 ## Your data
 
-Your keys, your alerts and your Telegram settings are saved in the `FreeCandle` folder, outside the part that the browser can read, and git ignores them. Drawings and preferences stay in your browser. Nothing goes through a server of mine, because there isn't one.
+Your keys, your alerts, your drawings and your Telegram settings are saved in the `FreeCandle` folder, outside the part that the browser can read, and git ignores them. The watchlist and the preferences stay in your browser, which also keeps a copy of the drawings. Nothing goes through a server of mine, because there isn't one.
 
 The browser gets the crypto prices from Binance and the typeface from Fontshare, so both see your IP address. If you turn on Telegram, your alerts go through it.
 
-The program is meant for your own computer, and it has no login. To use it from your phone, [Tailscale](https://tailscale.com/) Serve works, but everyone in your Tailscale network can then see and change your alerts. Never use Tailscale Funnel or anything else that opens it to the internet.
+The program is meant for your own computer, and it has no login. To use it from your phone, [Tailscale](https://tailscale.com/) Serve works, but everyone in your Tailscale network can then see and change your alerts and your drawings. Never use Tailscale Funnel or anything else that opens it to the internet.
 
 ## Where the data comes from
 

@@ -419,7 +419,7 @@ class Routes(WithFiles):
 
     def ask(self, method, path, body=None, **headers):
         here = f"localhost:{self.app.server_port}"
-        connection = HTTPConnection("127.0.0.1", self.app.server_port)
+        connection = HTTPConnection("127.0.0.1", self.app.server_port, timeout=10)
         sent = {"Host": here, "Origin": f"http://{here}", **headers}
         connection.request(method, path, json.dumps(body or {}), {name: value for name, value in sent.items() if value})
         answer = connection.getresponse()

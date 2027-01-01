@@ -11,11 +11,13 @@ from urllib.parse import parse_qs, urlparse
 import alerts
 import alpaca
 import company
+import drawings
 import telegram
 from candles import INTRADAY, NEW_YORK, calendar, finished_days, stock_bars
 from problems import ALPACA_ERRORS, Refused, alpaca_problem, problem
 
 PORT = 8765
+LARGEST_BODY = 3_000_000  # bytes: all the drawings that fit, sent at once
 
 
 def reopening(sessions, today):
@@ -71,6 +73,8 @@ USER_DATA = {
     ("POST", "/api/alerts/average"): (lambda body: alerts.create_average(body["symbol"], body["kind"], body["period"], body["language"]), alerts.state),
     ("POST", "/api/alerts/seen"): (lambda body: alerts.edit_one(body["id"], seen=True), alerts.state),
     ("DELETE", "/api/alerts"): (lambda body: alerts.remove(body["id"]), alerts.state),
+    ("GET", "/api/drawings"): (lambda body: None, drawings.state),
+    ("POST", "/api/drawings"): (lambda body: drawings.save(body["browser"], body["batch"], body["changes"]), drawings.state),
     ("GET", "/api/telegram"): (lambda body: None, telegram.state),
     ("POST", "/api/telegram/key"): (lambda body: telegram.save_key(body["key"]), telegram.state),
     ("POST", "/api/telegram/find"): (lambda body: {"found": telegram.find_chat()}, telegram.state),
@@ -138,7 +142,11 @@ class Handler(SimpleHTTPRequestHandler):
         self.user_data()
 
     def user_data(self):
-        """The alerts and the Telegram settings. Each request that changes something answers with how things are now."""
+        """The alerts, the drawings and the Telegram settings. Each request that changes something answers with how things are now."""
+        length = self.headers.get("Content-Length", "0")
+        if not length.isdigit() or int(length) > LARGEST_BODY:
+            return self.reply(413, problem("invalidRequest"))
+        sent = self.rfile.read(int(length))  # before any refusal: closing with something unread can cut the answer
         # Any website open in the browser can also send requests to localhost.
         if self.command != "GET" and self.headers.get("Origin") != self.origin:
             return self.reply(403, problem("notFromTheApp"))
@@ -146,7 +154,7 @@ class Handler(SimpleHTTPRequestHandler):
         if not action:
             return self.reply(404, problem("invalidRequest"))
         try:
-            body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or "{}")
+            body = json.loads(sent or "{}")
             result = action(body)
             self.reply(200, {**state(), **(result or {})})
         except Refused as refusal:
