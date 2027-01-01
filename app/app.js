@@ -3,6 +3,7 @@ import { DrawingManager } from 'lightweight-charts-drawing';
 import { createAlertPicker } from './alert-picker.js';
 import { createAlerts } from './alerts.js';
 import { openCompany, setPrice, showCompany } from './company.js';
+import { changesBetween, createDrawingSync } from './drawing-sync.js';
 import { createEraser } from './eraser.js';
 import { precisionOf, seekingAlphaPage } from './format.js';
 import { language, problem, serverProblem, t, translatePage } from './i18n.js';
@@ -82,7 +83,10 @@ let hovered = null; // bar index under the crosshair
 let changing = false; // the chart also reports crosshair moves while its series are being replaced
 let lastRequest = 0;
 let loading = false; // the last request is on its way
+let drawn = []; // the drawings as they were last stored or shown
+let loadFailure = null; // text that says why what the user asked for is not on screen
 let unsaved = false; // the browser had no room for the last change in the drawings
+let unsent = null; // text that says why the server does not have the last changes in the drawings
 let companyFailure = null; // text that says why the D or E icons are missing
 
 // Messages are functions that return the text, so that they can be written again in another language.
@@ -100,8 +104,10 @@ function messageIn(element) {
 const setStatus = messageIn($('#status'));
 const setHoliday = messageIn($('#holiday'));
 const setNotice = messageIn($('#notice'));
-const clearNotice = () => setNotice(companyFailure ?? (() => ''), companyFailure !== null);
-const warnUnsaved = () => setNotice(() => t('unsaved'), true);
+function clearNotice() {
+  const trouble = unsaved ? () => t('unsaved') : loadFailure ?? unsent ?? companyFailure;
+  setNotice(trouble ?? (() => ''), trouble !== null);
+}
 
 // US tickers have up to 5 letters (AAPL, BRK.B). Binance pairs are longer (BTCUSDT).
 const isStock = (symbol) => /^(?![A-Z]USD[TC]$)[A-Z]{1,5}(\.[A-Z])?$/.test(symbol); // WUSDT is a pair
@@ -149,9 +155,9 @@ async function load(readSettings) {
     const { bars, last, reopens } = await fetchData(settings);
     if (request !== lastRequest) return;
     loading = false;
+    loadFailure = null;
     show(settings, bars);
-    if (unsaved) warnUnsaved();
-    else clearNotice();
+    clearNotice();
     clearInterval(refreshTimer);
     showHoliday(reopens);
     if (isStock(settings.symbol)) followStock(last);
@@ -159,7 +165,8 @@ async function load(readSettings) {
   } catch (error) {
     if (request !== lastRequest) return;
     const shown = view?.symbol;
-    setNotice(() => (shown ? t('stillShowing', error.message, shown) : error.message), true);
+    loadFailure = () => (shown ? t('stillShowing', error.message, shown) : error.message);
+    setNotice(loadFailure, true);
     if (error.limited) {
       await waitForLimit();
       if (request === lastRequest) load(() => settings);
@@ -266,7 +273,7 @@ function show(settings, bars) {
     unsaved = false;
     companyFailure = null;
   }
-  const saved = symbolChanged && JSON.parse(localStorage.getItem(`drawings:${symbol}`) ?? '[]');
+  const saved = symbolChanged && drawingSync.of(symbol);
 
   const { close: lastClose } = bars.at(-1);
   const precision = precisionOf(isStock(symbol), lastClose);
@@ -284,6 +291,7 @@ function show(settings, bars) {
   $('#extended').hidden = !(isStock(symbol) && isIntraday(interval));
   if (symbolChanged) {
     const loaded = drawings.importJSON(saved);
+    drawn = drawings.drawings();
     if (loaded !== saved.length) alert(t('recovered', loaded, saved.length, symbol));
   }
   view = next;
@@ -315,7 +323,7 @@ async function loadCompany(symbol, price) {
   } catch (error) {
     companyFailure = () => t('missingCompany', error.message);
   }
-  if (!unsaved) clearNotice();
+  clearNotice();
 }
 
 function render(live, target = view) {
@@ -339,25 +347,36 @@ chart.subscribeCrosshairMove(({ logical }) => {
   studies.showLegend(hovered ?? view.bars.length - 1);
 });
 
-drawings.on('change', () => {
+function setUnsaved(value) {
+  if (value === unsaved) return;
+  unsaved = value;
+  clearNotice();
+}
+drawings.on('change', (now) => {
   if (!view) return;
   try {
-    localStorage.setItem(`drawings:${view.symbol}`, drawings.exportJSON());
-    if (unsaved) clearNotice();
-    unsaved = false;
+    drawingSync.change(view.symbol, changesBetween(drawn, now));
+    drawn = now;
+    setUnsaved(false);
   } catch {
-    unsaved = true;
-    warnUnsaved();
+    setUnsaved(true);
   }
 });
-// Another tab saved the drawings of this symbol. Without them, the next change here would erase them.
-window.addEventListener('storage', ({ key, newValue }) => {
-  if (!view || key !== `drawings:${view.symbol}`) return;
+const drawingSync = createDrawingSync(() => {
+  if (!view || unsaved) return;
+  const latest = drawingSync.of(view.symbol);
+  if (JSON.stringify(latest) === drawings.exportJSON()) return;
   const shown = view;
+  const selected = drawings.selection();
   view = null; // so that this is not saved as a change
-  drawings.clear();
-  drawings.importJSON(JSON.parse(newValue ?? '[]'));
+  drawings.importJSON(latest);
+  drawn = drawings.drawings();
+  drawings.select(selected);
   view = shown;
+}, (waiting, failure) => {
+  if (!failure && !unsent) return;
+  unsent = failure && (() => (waiting ? t('drawingsWaiting', waiting, failure.message) : t('drawingsOld', failure.message)));
+  if (!loading) clearNotice();
 });
 function pressTool(tool) {
   $('#chart').classList.toggle('drawing', tool !== ''); // the icons must not take the clicks of a drawing
